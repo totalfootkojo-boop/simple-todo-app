@@ -1,0 +1,1058 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>シンプルToDo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#F5F2EA;
+    --surface:#FFFFFF;
+    --surface-2:#FBF9F3;
+    --border:#E7E1D2;
+    --text:#26231C;
+    --text-muted:#8B8370;
+    --accent:#3558D6;
+    --accent-weak:#E7ECFC;
+    --danger:#C94F3D;
+    --danger-weak:#FBEAE6;
+    --sun:#C9564A;
+    --sat:#3558D6;
+    --shadow:0 1px 2px rgba(38,32,16,0.04), 0 10px 28px -14px rgba(38,32,16,0.22);
+
+    --tag-blue:#3B62E0;
+    --tag-red:#DD5A4C;
+    --tag-orange:#DE9A3E;
+    --tag-green:#4E9C6C;
+    --tag-purple:#8B6FD9;
+    --tag-gray:#918A78;
+
+    --radius-lg:20px;
+    --radius-md:13px;
+    --radius-sm:9px;
+
+    --font-display:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;
+    --font-body:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
+
+    color-scheme:light;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1A1815;
+      --surface:#242119;
+      --surface-2:#2A2721;
+      --border:#3B3629;
+      --text:#EEE9DD;
+      --text-muted:#9C9481;
+      --accent:#8FA6FF;
+      --accent-weak:#2A3358;
+      --danger:#FF8B77;
+      --danger-weak:#3A2620;
+      --sun:#FF8B77;
+      --sat:#8FA6FF;
+      --shadow:0 1px 2px rgba(0,0,0,0.35), 0 10px 28px -14px rgba(0,0,0,0.6);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1A1815;
+    --surface:#242119;
+    --surface-2:#2A2721;
+    --border:#3B3629;
+    --text:#EEE9DD;
+    --text-muted:#9C9481;
+    --accent:#8FA6FF;
+    --accent-weak:#2A3358;
+    --danger:#FF8B77;
+    --danger-weak:#3A2620;
+    --sun:#FF8B77;
+    --sat:#8FA6FF;
+    --shadow:0 1px 2px rgba(0,0,0,0.35), 0 10px 28px -14px rgba(0,0,0,0.6);
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    -webkit-tap-highlight-color:transparent;
+  }
+  ::selection{background:var(--accent-weak);}
+  button{font-family:inherit;}
+  input{font-family:inherit;}
+
+  .app{
+    max-width:1000px;
+    margin:0 auto;
+    padding:20px 16px 96px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  @media (min-width:800px){
+    .app{
+      grid-template-columns:340px 1fr;
+      align-items:start;
+      padding:28px 24px 96px;
+      gap:20px;
+    }
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+  }
+
+  /* ---- Calendar ---- */
+  .cal{padding:16px 16px 12px;}
+  @media (min-width:800px){ .cal{ position:sticky; top:20px; } }
+  .cal-head{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .cal-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:17px;
+    flex:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .icon-btn{
+    width:32px;height:32px;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid transparent;
+    background:transparent;
+    border-radius:9px;
+    color:var(--text-muted);
+    cursor:pointer;
+    transition:background .12s ease, color .12s ease;
+  }
+  .icon-btn:hover{background:var(--surface-2); color:var(--text);}
+  .icon-btn:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  .icon-btn svg{width:18px;height:18px;}
+
+  .pill-btn{
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    border-radius:999px;
+    padding:5px 12px;
+    font-size:12.5px;
+    font-weight:500;
+    cursor:pointer;
+  }
+  .pill-btn:hover{background:var(--accent-weak); border-color:var(--accent-weak); color:var(--accent);}
+  .pill-btn:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+
+  .weekrow{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    margin-top:14px;
+  }
+  .weekrow span{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--text-muted);
+    padding-bottom:6px;
+  }
+  .weekrow span.sun{color:var(--sun);}
+  .weekrow span.sat{color:var(--sat);}
+
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:2px;
+  }
+  .day-cell{
+    position:relative;
+    aspect-ratio:1/1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    border:none;
+    background:transparent;
+    border-radius:11px;
+    cursor:pointer;
+    color:var(--text);
+    font-family:var(--font-display);
+    font-variant-numeric:tabular-nums;
+  }
+  .day-cell:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  .day-cell.other-month{color:var(--text-muted); opacity:.45;}
+  .day-cell.sun{color:var(--sun);}
+  .day-cell.sat{color:var(--sat);}
+  .day-cell:hover{background:var(--surface-2);}
+  .day-cell .num{font-size:13.5px; font-weight:500;}
+  .day-cell.is-today .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:50%;
+    border:1.5px solid var(--accent);
+  }
+  .day-cell.is-selected{background:var(--accent);}
+  .day-cell.is-selected .num{color:#fff; border-color:transparent;}
+  .day-cell.is-selected.sun .num,
+  .day-cell.is-selected.sat .num{color:#fff;}
+  .day-dots{display:flex; gap:2.5px; height:5px;}
+  .day-dots i{width:4.5px;height:4.5px;border-radius:50%;display:block;}
+  .day-cell.is-selected .day-dots i{background:#fff !important; opacity:.85;}
+
+  .cal-collapsed .weekrow{margin-top:10px;}
+
+  /* ---- Day panel ---- */
+  .panel{padding:18px 18px 20px;}
+  .panel-head{
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .date-heading{
+    flex:1;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    min-width:0;
+  }
+  .date-heading h1{
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:700;
+    margin:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .today-chip{
+    font-size:11px;
+    font-weight:700;
+    color:var(--accent);
+    background:var(--accent-weak);
+    padding:2px 8px;
+    border-radius:999px;
+    flex:none;
+  }
+  .progress-pill{
+    font-size:12px;
+    color:var(--text-muted);
+    font-variant-numeric:tabular-nums;
+    flex:none;
+    white-space:nowrap;
+  }
+
+  .save-status{
+    margin-top:8px;
+    font-size:12px;
+    padding:7px 11px;
+    border-radius:var(--radius-sm);
+    line-height:1.4;
+    background:var(--danger-weak);
+    color:var(--danger);
+  }
+
+  .presets{
+    margin-top:16px;
+  }
+  .presets-head{
+    display:flex;
+    align-items:center;
+    margin-bottom:8px;
+  }
+  .presets-head .label{
+    font-size:11.5px;
+    color:var(--text-muted);
+    flex:1;
+  }
+  .link-btn{
+    background:none;border:none;
+    color:var(--accent);
+    font-size:12.5px;
+    font-weight:500;
+    cursor:pointer;
+    padding:2px 4px;
+  }
+  .chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+  }
+  .chip{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    border-radius:999px;
+    padding:6px 13px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .chip:hover{border-color:var(--accent); color:var(--accent);}
+  .chip:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  .chip .rm{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--danger); color:#fff;
+    font-size:11px; line-height:1;
+    margin-right:-4px;
+  }
+  .chip-add{
+    display:inline-flex;align-items:center;
+    border:1px dashed var(--border);
+    border-radius:999px;
+    padding:2px 4px 2px 13px;
+    gap:4px;
+  }
+  .chip-add input{
+    border:none;background:none;outline:none;
+    font-size:13px;color:var(--text);
+    width:88px;
+  }
+  .chip-add input::placeholder{color:var(--text-muted);}
+  .chip-add button{
+    width:26px;height:26px;border-radius:50%;
+    border:none;background:var(--accent);color:#fff;
+    font-size:15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  .color-row{
+    margin-top:16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .color-row .label{font-size:11.5px; color:var(--text-muted);}
+  .swatches{display:flex; gap:8px;}
+  .swatch{
+    width:22px;height:22px;border-radius:50%;
+    border:2px solid transparent;
+    cursor:pointer;
+    padding:0;
+    position:relative;
+  }
+  .swatch:focus-visible{outline:2px solid var(--text); outline-offset:2px;}
+  .swatch.selected{border-color:var(--text); box-shadow:0 0 0 2px var(--surface);}
+  .swatch.selected::after{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:50%;
+    box-shadow:0 0 0 2px var(--surface);
+  }
+
+  .add-row{
+    margin-top:14px;
+    display:flex;
+    gap:8px;
+  }
+  .add-row input{
+    flex:1;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    border-radius:var(--radius-md);
+    padding:11px 14px;
+    font-size:14.5px;
+    color:var(--text);
+    outline:none;
+  }
+  .add-row input::placeholder{color:var(--text-muted);}
+  .add-row input:focus{border-color:var(--accent); background:var(--surface);}
+  .add-btn{
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    border-radius:var(--radius-md);
+    padding:0 20px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .add-btn:disabled{background:var(--border); color:var(--text-muted); cursor:default;}
+  .add-btn:not(:disabled):hover{filter:brightness(1.07);}
+  .add-btn:focus-visible{outline:2px solid var(--text); outline-offset:2px;}
+
+  .list{
+    margin-top:18px;
+  }
+  .section-label{
+    font-size:11.5px;
+    color:var(--text-muted);
+    margin:18px 0 6px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .section-label svg{width:12px;height:12px; transition:transform .15s ease;}
+  .section-label.collapsed svg{transform:rotate(-90deg);}
+
+  .task{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:9px 4px;
+    border-bottom:1px solid var(--border);
+    animation:rise .18s ease both;
+  }
+  .task:last-child{border-bottom:none;}
+  @keyframes rise{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+  @media (prefers-reduced-motion: reduce){ .task{animation:none;} }
+
+  .check{
+    flex:none;
+    width:20px;height:20px;
+    border-radius:50%;
+    border:2px solid var(--tagcolor, var(--border));
+    background:none;
+    cursor:pointer;
+    margin-top:1px;
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:0;
+  }
+  .check svg{width:11px;height:11px; opacity:0; stroke:#fff;}
+  .task.done .check{background:var(--tagcolor, var(--text-muted)); border-color:var(--tagcolor, var(--text-muted));}
+  .task.done .check svg{opacity:1;}
+  .check:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .task-text{
+    flex:1;
+    font-size:14.5px;
+    padding-top:1px;
+    word-break:break-word;
+    cursor:text;
+  }
+  .task.done .task-text{color:var(--text-muted); text-decoration:line-through;}
+  .task-edit{
+    flex:1;
+    border:1px solid var(--accent);
+    border-radius:7px;
+    padding:4px 7px;
+    font-size:14.5px;
+    background:var(--surface);
+    color:var(--text);
+    outline:none;
+  }
+
+  .task-del{
+    flex:none;
+    width:24px;height:24px;
+    border:none;background:none;
+    color:var(--text-muted);
+    border-radius:7px;
+    cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    opacity:.55;
+  }
+  .task-del:hover{opacity:1; color:var(--danger); background:var(--danger-weak);}
+  .task-del:focus-visible{outline:2px solid var(--accent); opacity:1;}
+
+  .empty{
+    text-align:center;
+    padding:44px 20px 24px;
+    color:var(--text-muted);
+  }
+  .empty .glyph{font-size:34px; margin-bottom:10px;}
+  .empty p{margin:2px 0; font-size:13.5px;}
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    transform:translate(-50%,0);
+    background:var(--text);
+    color:var(--bg);
+    padding:11px 12px 11px 16px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-size:13px;
+    box-shadow:var(--shadow);
+    z-index:50;
+    animation:toastin .18s ease both;
+  }
+  @keyframes toastin{ from{opacity:0; transform:translate(-50%,8px);} to{opacity:1; transform:translate(-50%,0);} }
+  .toast button{
+    background:none;border:none;
+    color:var(--bg);
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    text-decoration:underline;
+    padding:2px;
+  }
+
+  .sr-only{
+    position:absolute; width:1px;height:1px;
+    padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="card cal" id="calCard">
+    <div class="cal-head">
+      <button class="icon-btn" id="prevMonth" aria-label="前の月">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="cal-title" id="calTitle"></div>
+      <button class="icon-btn" id="nextMonth" aria-label="次の月">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="pill-btn" id="gotoToday">今日</button>
+      <button class="icon-btn" id="toggleCal" aria-label="カレンダーの表示を切り替え">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 8L10 13L15 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="weekrow" id="weekRow"></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head">
+      <div class="date-heading">
+        <button class="icon-btn" id="prevDay" aria-label="前の日">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h1 id="dateTitle"></h1>
+        <span class="today-chip" id="todayChip" hidden>今日</span>
+        <button class="icon-btn" id="nextDay" aria-label="次の日">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="progress-pill" id="progressPill"></div>
+    </div>
+    <div class="save-status" id="saveStatus" hidden></div>
+
+    <div class="presets">
+      <div class="presets-head">
+        <span class="label">定型文</span>
+        <button class="link-btn" id="editPresets">編集</button>
+      </div>
+      <div class="chip-row" id="chipRow"></div>
+    </div>
+
+    <div class="color-row">
+      <span class="label">色</span>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="add-row">
+      <input type="text" id="taskInput" placeholder="タスクを入力" maxlength="200" aria-label="タスクを入力">
+      <button class="add-btn" id="addBtn" disabled>追加</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </section>
+
+</div>
+
+<div id="toastHost"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_KEY = "simple-todo-v2";
+  var COLORS = [
+    {id:"blue",   var:"--tag-blue",   label:"青"},
+    {id:"red",    var:"--tag-red",    label:"赤"},
+    {id:"orange", var:"--tag-orange", label:"橙"},
+    {id:"green",  var:"--tag-green",  label:"緑"},
+    {id:"purple", var:"--tag-purple", label:"紫"},
+    {id:"gray",   var:"--tag-gray",   label:"灰"}
+  ];
+  var WEEKDAYS = ["日","月","火","水","木","金","土"];
+
+  function pad(n){ return n < 10 ? "0"+n : ""+n; }
+  function toKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function keyToDate(k){ var p = k.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+  function addDays(k, n){ var d = keyToDate(k); d.setDate(d.getDate()+n); return toKey(d); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function colorVar(id){ var c = COLORS.filter(function(c){return c.id===id;})[0]; return c ? "var("+c.var+")" : "var(--tag-gray)"; }
+  function colorLabel(id){ var c = COLORS.filter(function(c){return c.id===id;})[0]; return c ? c.label : ""; }
+
+  var today = new Date();
+  var todayKey = toKey(today);
+
+  var defaultState = {
+    selected: todayKey,
+    viewYear: today.getFullYear(),
+    viewMonth: today.getMonth(),
+    collapsed: false,
+    lastColor: "blue",
+    presets: ["メール確認","買い物","掃除","洗濯","運動","読書"],
+    presetsEditing: false,
+    tasks: [],
+    completedCollapsed: false
+  };
+
+  var state = load();
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return JSON.parse(JSON.stringify(defaultState));
+      var parsed = JSON.parse(raw);
+      return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+    }catch(e){
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+  }
+
+  function setSaveStatus(show){
+    var el = document.getElementById("saveStatus");
+    if(!el) return;
+    if(show){
+      el.hidden = false;
+      el.textContent = "⚠️ この端末では保存できません(プライベートブラウズ中は保存されません)。";
+    } else {
+      el.hidden = true;
+      el.textContent = "";
+    }
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      setSaveStatus(false);
+    }catch(e){
+      setSaveStatus(true);
+    }
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var calTitle = $("calTitle"), weekRow = $("weekRow"), calGrid = $("calGrid"), calCard = $("calCard");
+  var dateTitle = $("dateTitle"), todayChip = $("todayChip"), progressPill = $("progressPill");
+  var chipRow = $("chipRow"), swatches = $("swatches");
+  var taskInput = $("taskInput"), addBtn = $("addBtn"), list = $("list");
+  var toastHost = $("toastHost");
+
+  // ---------- Calendar ----------
+  function renderWeekRow(){
+    weekRow.innerHTML = "";
+    WEEKDAYS.forEach(function(w,i){
+      var s = document.createElement("span");
+      s.textContent = w;
+      if(i===0) s.className = "sun";
+      if(i===6) s.className = "sat";
+      weekRow.appendChild(s);
+    });
+  }
+
+  function tasksOnDate(key){
+    return state.tasks.filter(function(t){ return t.date === key; });
+  }
+
+  function dotsFor(key){
+    var seen = [], out = [];
+    tasksOnDate(key).forEach(function(t){
+      if(seen.indexOf(t.color) === -1 && out.length < 4){
+        seen.push(t.color);
+        out.push(t.color);
+      }
+    });
+    return out;
+  }
+
+  function renderCalendar(){
+    calTitle.textContent = state.viewYear + "年" + (state.viewMonth+1) + "月";
+    calCard.classList.toggle("cal-collapsed", state.collapsed);
+    calGrid.innerHTML = "";
+
+    var selDate = keyToDate(state.selected);
+    var firstOfMonth = new Date(state.viewYear, state.viewMonth, 1);
+    var leading = firstOfMonth.getDay();
+    var daysInMonth = new Date(state.viewYear, state.viewMonth+1, 0).getDate();
+    var daysInPrev = new Date(state.viewYear, state.viewMonth, 0).getDate();
+    var totalCells = Math.ceil((leading + daysInMonth) / 7) * 7;
+
+    var cells = [];
+    for(var i=0;i<totalCells;i++){
+      var dayNum, y=state.viewYear, m=state.viewMonth, other=false;
+      if(i < leading){
+        dayNum = daysInPrev - leading + i + 1;
+        m = state.viewMonth - 1; other = true;
+      } else if(i >= leading + daysInMonth){
+        dayNum = i - leading - daysInMonth + 1;
+        m = state.viewMonth + 1; other = true;
+      } else {
+        dayNum = i - leading + 1;
+      }
+      var d = new Date(y, m, dayNum);
+      cells.push(d);
+    }
+
+    if(state.collapsed){
+      var target = cells.findIndex(function(d){ return sameDay(d, selDate); });
+      if(target === -1) target = cells.findIndex(function(d){ return sameDay(d, today); });
+      if(target === -1) target = 0;
+      var rowStart = Math.floor(target/7)*7;
+      cells = cells.slice(rowStart, rowStart+7);
+    }
+
+    cells.forEach(function(d){
+      var key = toKey(d);
+      var isOther = d.getMonth() !== state.viewMonth;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-cell";
+      if(isOther) btn.classList.add("other-month");
+      if(d.getDay()===0) btn.classList.add("sun");
+      if(d.getDay()===6) btn.classList.add("sat");
+      if(sameDay(d, today)) btn.classList.add("is-today");
+      if(key === state.selected) btn.classList.add("is-selected");
+      btn.setAttribute("aria-label", (d.getMonth()+1)+"月"+d.getDate()+"日");
+      if(key === state.selected) btn.setAttribute("aria-current","date");
+
+      var num = document.createElement("span");
+      num.className = "num";
+      num.textContent = d.getDate();
+      btn.appendChild(num);
+
+      var dots = dotsFor(key);
+      if(dots.length){
+        var dotWrap = document.createElement("span");
+        dotWrap.className = "day-dots";
+        dots.forEach(function(c){
+          var i2 = document.createElement("i");
+          i2.style.background = colorVar(c);
+          dotWrap.appendChild(i2);
+        });
+        btn.appendChild(dotWrap);
+      }
+
+      btn.addEventListener("click", function(){
+        if(isOther){
+          state.viewYear = d.getFullYear();
+          state.viewMonth = d.getMonth();
+        }
+        state.selected = key;
+        save();
+        renderAll();
+      });
+      calGrid.appendChild(btn);
+    });
+  }
+
+  // ---------- Day header ----------
+  function renderHeader(){
+    var d = keyToDate(state.selected);
+    dateTitle.textContent = (d.getMonth()+1) + "月" + d.getDate() + "日（" + WEEKDAYS[d.getDay()] + "）";
+    todayChip.hidden = state.selected !== todayKey;
+
+    var list = tasksOnDate(state.selected);
+    if(list.length === 0){
+      progressPill.textContent = "";
+    } else {
+      var done = list.filter(function(t){ return t.done; }).length;
+      progressPill.textContent = done === list.length ? "全て完了 (" + list.length + ")" : done + "/" + list.length + " 完了";
+    }
+  }
+
+  // ---------- Presets ----------
+  function renderPresets(){
+    chipRow.innerHTML = "";
+    $("editPresets").textContent = state.presetsEditing ? "完了" : "編集";
+
+    state.presets.forEach(function(text, idx){
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip";
+      if(state.presetsEditing){
+        var rm = document.createElement("span");
+        rm.className = "rm";
+        rm.textContent = "×";
+        chip.appendChild(rm);
+      }
+      var label = document.createElement("span");
+      label.textContent = text;
+      chip.appendChild(label);
+
+      if(state.presetsEditing){
+        chip.setAttribute("aria-label", text + " を削除");
+        chip.addEventListener("click", function(){
+          state.presets.splice(idx,1);
+          save(); renderPresets();
+        });
+      } else {
+        chip.addEventListener("click", function(){
+          addTask(text);
+        });
+      }
+      chipRow.appendChild(chip);
+    });
+
+    if(state.presetsEditing){
+      var addWrap = document.createElement("span");
+      addWrap.className = "chip-add";
+      var input = document.createElement("input");
+      input.placeholder = "新しい定型文";
+      input.maxLength = 20;
+      var commit = document.createElement("button");
+      commit.type = "button";
+      commit.textContent = "+";
+      commit.setAttribute("aria-label", "定型文を追加");
+      function tryCommit(){
+        var v = input.value.trim();
+        if(!v) return;
+        state.presets.push(v);
+        save(); renderPresets();
+      }
+      commit.addEventListener("click", tryCommit);
+      input.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); tryCommit(); } });
+      addWrap.appendChild(input);
+      addWrap.appendChild(commit);
+      chipRow.appendChild(addWrap);
+    }
+  }
+
+  // ---------- Color picker ----------
+  function renderSwatches(){
+    swatches.innerHTML = "";
+    COLORS.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch" + (state.lastColor===c.id ? " selected" : "");
+      b.style.background = "var(" + c.var + ")";
+      b.title = c.label;
+      b.setAttribute("aria-label", c.label + "を選択");
+      b.setAttribute("aria-pressed", state.lastColor===c.id ? "true":"false");
+      b.addEventListener("click", function(){
+        state.lastColor = c.id;
+        save(); renderSwatches();
+      });
+      swatches.appendChild(b);
+    });
+  }
+
+  // ---------- Tasks ----------
+  function addTask(text){
+    text = text.trim();
+    if(!text) return;
+    state.tasks.push({
+      id: uid(),
+      date: state.selected,
+      text: text,
+      color: state.lastColor,
+      done: false,
+      order: Date.now()
+    });
+    save();
+    renderAll();
+  }
+
+  var lastDeleted = null, toastTimer = null;
+
+  function removeTask(id){
+    var idx = state.tasks.findIndex(function(t){ return t.id===id; });
+    if(idx === -1) return;
+    lastDeleted = { task: state.tasks[idx] };
+    state.tasks.splice(idx,1);
+    save(); renderAll();
+    showToast("タスクを削除しました", function(){
+      state.tasks.push(lastDeleted.task);
+      save(); renderAll();
+    });
+  }
+
+  function showToast(msg, onUndo){
+    toastHost.innerHTML = "";
+    clearTimeout(toastTimer);
+    var t = document.createElement("div");
+    t.className = "toast";
+    var span = document.createElement("span");
+    span.textContent = msg;
+    t.appendChild(span);
+    var btn = document.createElement("button");
+    btn.textContent = "元に戻す";
+    btn.addEventListener("click", function(){
+      onUndo();
+      toastHost.innerHTML = "";
+      clearTimeout(toastTimer);
+    });
+    t.appendChild(btn);
+    toastHost.appendChild(t);
+    toastTimer = setTimeout(function(){ toastHost.innerHTML = ""; }, 5000);
+  }
+
+  function renderList(){
+    list.innerHTML = "";
+    var items = tasksOnDate(state.selected).sort(function(a,b){ return a.order - b.order; });
+
+    if(items.length === 0){
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = '<div class="glyph">🗒️</div><p>この日のタスクはありません</p><p>定型文か入力欄から追加できます</p>';
+      list.appendChild(empty);
+      return;
+    }
+
+    var active = items.filter(function(t){ return !t.done; });
+    var done = items.filter(function(t){ return t.done; });
+
+    active.forEach(function(t){ list.appendChild(taskRow(t)); });
+
+    if(done.length){
+      var label = document.createElement("div");
+      label.className = "section-label" + (state.completedCollapsed ? " collapsed" : "");
+      label.innerHTML = '<svg viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>完了 (' + done.length + ')</span>';
+      label.addEventListener("click", function(){
+        state.completedCollapsed = !state.completedCollapsed;
+        save(); renderList();
+      });
+      list.appendChild(label);
+      if(!state.completedCollapsed){
+        done.forEach(function(t){ list.appendChild(taskRow(t)); });
+      }
+    }
+  }
+
+  function taskRow(t){
+    var row = document.createElement("div");
+    row.className = "task" + (t.done ? " done" : "");
+
+    var check = document.createElement("button");
+    check.type = "button";
+    check.className = "check";
+    check.style.setProperty("--tagcolor", colorVar(t.color));
+    check.setAttribute("aria-label", (t.done ? "未完了に戻す：" : "完了にする：") + t.text);
+    check.innerHTML = '<svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    check.addEventListener("click", function(){
+      t.done = !t.done;
+      save(); renderAll();
+    });
+    row.appendChild(check);
+
+    var text = document.createElement("div");
+    text.className = "task-text";
+    text.textContent = t.text;
+    text.tabIndex = 0;
+    text.setAttribute("role","button");
+    text.setAttribute("aria-label", "編集：" + t.text);
+    function enterEdit(){
+      var input = document.createElement("input");
+      input.className = "task-edit";
+      input.value = t.text;
+      input.maxLength = 200;
+      row.replaceChild(input, text);
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      function commit(){
+        var v = input.value.trim();
+        if(v){ t.text = v; }
+        save(); renderAll();
+      }
+      input.addEventListener("keydown", function(e){
+        if(e.key === "Enter"){ e.preventDefault(); commit(); }
+        if(e.key === "Escape"){ e.preventDefault(); renderAll(); }
+      });
+      input.addEventListener("blur", commit);
+    }
+    text.addEventListener("click", enterEdit);
+    text.addEventListener("keydown", function(e){ if(e.key==="Enter"){ enterEdit(); } });
+    row.appendChild(text);
+
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "task-del";
+    del.setAttribute("aria-label", "削除：" + t.text);
+    del.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    del.addEventListener("click", function(){ removeTask(t.id); });
+    row.appendChild(del);
+
+    return row;
+  }
+
+  // ---------- Wire static controls ----------
+  $("prevMonth").addEventListener("click", function(){
+    var m = state.viewMonth - 1, y = state.viewYear;
+    if(m < 0){ m = 11; y--; }
+    state.viewMonth = m; state.viewYear = y;
+    save(); renderCalendar();
+  });
+  $("nextMonth").addEventListener("click", function(){
+    var m = state.viewMonth + 1, y = state.viewYear;
+    if(m > 11){ m = 0; y++; }
+    state.viewMonth = m; state.viewYear = y;
+    save(); renderCalendar();
+  });
+  $("gotoToday").addEventListener("click", function(){
+    state.selected = todayKey;
+    state.viewYear = today.getFullYear();
+    state.viewMonth = today.getMonth();
+    save(); renderAll();
+  });
+  $("toggleCal").addEventListener("click", function(){
+    state.collapsed = !state.collapsed;
+    save(); renderCalendar();
+  });
+  $("prevDay").addEventListener("click", function(){
+    state.selected = addDays(state.selected, -1);
+    var d = keyToDate(state.selected);
+    state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth();
+    save(); renderAll();
+  });
+  $("nextDay").addEventListener("click", function(){
+    state.selected = addDays(state.selected, 1);
+    var d = keyToDate(state.selected);
+    state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth();
+    save(); renderAll();
+  });
+  $("editPresets").addEventListener("click", function(){
+    state.presetsEditing = !state.presetsEditing;
+    save(); renderPresets();
+  });
+
+  function refreshAddBtn(){
+    addBtn.disabled = taskInput.value.trim().length === 0;
+  }
+  taskInput.addEventListener("input", refreshAddBtn);
+  taskInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && !addBtn.disabled){
+      e.preventDefault();
+      addTask(taskInput.value);
+      taskInput.value = "";
+      refreshAddBtn();
+      taskInput.focus();
+    }
+  });
+  addBtn.addEventListener("click", function(){
+    addTask(taskInput.value);
+    taskInput.value = "";
+    refreshAddBtn();
+    taskInput.focus();
+  });
+
+  function renderAll(){
+    renderCalendar();
+    renderHeader();
+    renderPresets();
+    renderSwatches();
+    renderList();
+  }
+
+  renderWeekRow();
+  renderAll();
+})();
+</script>
+</body>
+</html>
